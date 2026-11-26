@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bennett Family Budget — Budgets</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="budgets">
+<header class="site-header">
+  <div class="header-inner">
+    <p class="site-title">Bennett Family <span>Budget</span></p>
+    <p class="site-subtitle">A clear view of the household money — Maya &amp; Jordan Bennett, and kids Emma &amp; Liam</p>
+    <nav class="main-nav">
+      <a data-page="dashboard" href="index.html">Dashboard</a>
+      <a data-page="transactions" href="transactions.html">Transactions</a>
+      <a data-page="budgets" href="budget.html">Budgets</a>
+      <a data-page="goals" href="goals.html">Goals</a>
+      <a data-page="reports" href="reports.html">Reports</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Monthly budgets — November 2026</h1>
+  <p class="page-intro">Tap Edit on any category to change its monthly limit. Spent amounts are computed from the real transaction list, so they always match the ledger.</p>
+
+  <div class="grid kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><div class="kpi-label">Total Budgeted</div><div class="kpi-value" id="budget-total">$0.00</div><div class="kpi-note">All 12 categories</div></div>
+    <div class="card"><div class="kpi-label">Total Spent</div><div class="kpi-value" id="spent-total">$0.00</div><div class="kpi-note">November 1–26</div></div>
+    <div class="card"><div class="kpi-label">Remaining</div><div class="kpi-value green" id="remaining-total">$0.00</div><div class="kpi-note">Budgeted minus spent</div></div>
+  </div>
+
+  <div class="grid budget-grid" id="budget-grid"></div>
+
+  <section class="card">
+    <h2>How to read the bars</h2>
+    <p class="muted">Green means under 80% of the monthly limit, amber means 80–100% (time to slow down), and red means over 100% (over budget). Rent is due on the 1st, so Housing hits 100% right away — that is expected, not a problem.</p>
+  </section>
+</main>
+<footer class="site-footer">Sample household data — figures are illustrative. Bennett Family Budget, November 2026.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
