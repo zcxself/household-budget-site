@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bennett Family Budget — Transactions</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="transactions">
+<header class="site-header">
+  <div class="header-inner">
+    <p class="site-title">Bennett Family <span>Budget</span></p>
+    <p class="site-subtitle">A clear view of the household money — Maya &amp; Jordan Bennett, and kids Emma &amp; Liam</p>
+    <nav class="main-nav">
+      <a data-page="dashboard" href="index.html">Dashboard</a>
+      <a data-page="transactions" href="transactions.html">Transactions</a>
+      <a data-page="budgets" href="budget.html">Budgets</a>
+      <a data-page="goals" href="goals.html">Goals</a>
+      <a data-page="reports" href="reports.html">Reports</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Transactions</h1>
+  <p class="page-intro">Every dollar in and out for November 2026. Filter, search, delete, or add a transaction — totals update instantly.</p>
+
+  <section class="card">
+    <div class="form-row">
+      <div><label for="filter-category">Category</label><select id="filter-category"><option>All</option></select></div>
+      <div><label for="filter-type">Type</label><select id="filter-type"><option>All</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
+      <div><label for="filter-search">Search</label><input id="filter-search" type="search" placeholder="Search description or category"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="amount">Amount</th><th></th></tr></thead>
+        <tbody id="tx-body"></tbody>
+        <tfoot>
+          <tr class="total-row"><td colspan="3">Totals (<span id="tx-count">0 shown</span>)</td><td class="amount" id="tx-net">$0.00</td><td></td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="muted">Income: <strong id="tx-income">$0.00</strong> &nbsp;·&nbsp; Spending: <strong id="tx-spending">$0.00</strong> &nbsp;·&nbsp; Net: <strong id="tx-net-2"></strong></p>
+  </section>
+
+  <section class="card">
+    <h2>Add a transaction</h2>
+    <form id="add-tx">
+      <div class="form-row">
+        <div><label for="tx-date">Date</label><input id="tx-date" type="date" value="2026-11-26" required></div>
+        <div><label for="tx-desc">Description</label><input id="tx-desc" type="text" placeholder="e.g. Whole Foods Market" required></div>
+        <div><label for="tx-category">Category</label><select id="tx-category" data-categories></select></div>
+      </div>
+      <div class="form-row" style="margin-top:12px">
+        <div><label for="tx-amount">Amount ($)</label><input id="tx-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+        <div><label for="tx-type">Type</label><select id="tx-type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+        <button class="primary" type="submit">Add transaction</button>
+      </div>
+    </form>
+  </section>
+</main>
+<footer class="site-footer">Sample household data — figures are illustrative. Bennett Family Budget, November 2026.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+/* Category filter options come from the shared category list. */
+document.addEventListener('DOMContentLoaded', function () {
+  var sel = document.getElementById('filter-category');
+  CATEGORIES.forEach(function (c) {
+    var opt = document.createElement('option');
+    opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+  /* Keep the net figure shown beside the totals in sync. */
+  var obs = new MutationObserver(function () {
+    document.getElementById('tx-net-2').textContent = document.getElementById('tx-net').textContent;
+  });
+  obs.observe(document.getElementById('tx-net'), { childList: true, characterData: true, subtree: true });
+});
+</script>
+</body>
+</html>
