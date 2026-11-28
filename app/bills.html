@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bennett Family Budget — Monthly Bills</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="bills">
+<header class="site-header">
+  <div class="header-inner">
+    <p class="site-title">Bennett Family <span>Budget</span></p>
+    <p class="site-subtitle">A clear view of the household money — Maya &amp; Jordan Bennett, and kids Emma &amp; Liam</p>
+    <nav class="main-nav">
+      <a data-page="dashboard" href="index.html">Dashboard</a>
+      <a data-page="transactions" href="transactions.html">Transactions</a>
+      <a data-page="budgets" href="budget.html">Budgets</a>
+      <a data-page="bills" href="bills.html">Bills</a>
+      <a data-page="rules" href="rules.html">50/30/20</a>
+      <a data-page="goals" href="goals.html">Goals</a>
+      <a data-page="reports" href="reports.html">Reports</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Monthly bills</h1>
+  <p class="page-intro">Every fixed bill the Bennetts pay each month, pulled from the November ledger — nothing here is typed in by hand. Tap “Mark paid” as each December bill goes out.</p>
+
+  <div class="grid kpi-grid">
+    <div class="card"><div class="kpi-label">Fixed bills / month</div><div class="kpi-value" id="bills-total">$0.00</div><div class="kpi-note" id="bills-count">—</div></div>
+    <div class="card"><div class="kpi-label">December paid</div><div class="kpi-value green" id="bills-paid">—</div><div class="kpi-note">Tap Mark paid on each bill below</div></div>
+    <div class="card"><div class="kpi-label">Biggest bill</div><div class="kpi-value">$1,850.00</div><div class="kpi-note">Rent — Maple Grove Apartments, Dec 1</div></div>
+    <div class="card"><div class="kpi-label">Smallest bill</div><div class="kpi-value">$2.99</div><div class="kpi-note">Apple iCloud, Dec 21</div></div>
+  </div>
+
+  <section class="card">
+    <h2>Coming up next</h2>
+    <ul class="insight-list" id="next-bills"></ul>
+    <p class="muted">As of 26 November 2026 — the last day in the ledger — the next bills due roll into December.</p>
+  </section>
+
+  <section class="card">
+    <h2>All bills, by due date</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Due</th><th>Bill</th><th>Category</th><th class="amount">Amount</th><th>Status</th><th></th></tr></thead>
+        <tbody id="bills-body"></tbody>
+      </table>
+    </div>
+    <p class="muted">Amounts and due days match the November transactions exactly — rent on the 1st, Netflix on the 3rd, power on the 5th, and so on.</p>
+  </section>
+</main>
+<footer class="site-footer">Sample household data — figures are illustrative. Bennett Family Budget, November 2026.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

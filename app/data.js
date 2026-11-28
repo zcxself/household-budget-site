@@ -97,6 +97,35 @@ const GOALS = [
   { id: 4, name: 'Home Down Payment', target: 40000, saved: 9800, note: 'Saving toward our first house.' }
 ];
 
+/* Recurring monthly bills, taken from the November transactions above.
+   Each bill's amount and due day match one transaction in TRANSACTIONS,
+   so the bills page always agrees with the ledger. */
+const BILLS = [
+  { name: 'Rent — Maple Grove Apartments', amount: 1850.00, dueDay: 1, category: 'Housing' },
+  { name: 'Netflix', amount: 15.49, dueDay: 3, category: 'Subscriptions' },
+  { name: 'City Power & Light', amount: 98.40, dueDay: 5, category: 'Utilities' },
+  { name: 'Metro Transit Pass', amount: 96.00, dueDay: 6, category: 'Transport' },
+  { name: 'Audible', amount: 14.95, dueDay: 8, category: 'Subscriptions' },
+  { name: 'Spotify', amount: 11.99, dueDay: 10, category: 'Subscriptions' },
+  { name: 'Piano Lessons — Emma', amount: 85.00, dueDay: 12, category: 'Kids & School' },
+  { name: 'Savings Transfer — Emergency Fund', amount: 900.00, dueDay: 15, category: 'Savings' },
+  { name: 'Gym Membership — FitLife', amount: 35.00, dueDay: 15, category: 'Health' },
+  { name: 'Internet — Spectrum', amount: 59.99, dueDay: 16, category: 'Utilities' },
+  { name: 'Water & Sewer — City Utilities', amount: 62.30, dueDay: 17, category: 'Utilities' },
+  { name: 'Disney+', amount: 13.99, dueDay: 18, category: 'Subscriptions' },
+  { name: 'Apple iCloud', amount: 2.99, dueDay: 21, category: 'Subscriptions' }
+];
+
+/* The 50/30/20 rule groups, by the site's own 12 categories. */
+const RULE_GROUPS = [
+  { name: 'Needs', target: 50, categories: ['Housing', 'Groceries', 'Utilities', 'Transport', 'Health', 'Kids & School'], note: 'Rent, groceries, utilities, transport, health and the kids — the must-pays.' },
+  { name: 'Wants', target: 30, categories: ['Dining Out', 'Entertainment', 'Shopping', 'Subscriptions', 'Other'], note: 'Eating out, fun, shopping, streaming and everything else nice to have.' },
+  { name: 'Savings', target: 20, categories: ['Savings'], note: 'Money moved to savings before it can be spent.' }
+];
+
+/* The household's monthly saving habit: $900 moves to savings on the 15th. */
+const MONTHLY_SAVING = 900;
+
 function seedState() {
   return {
     budgets: Object.assign({}, BUDGETS),

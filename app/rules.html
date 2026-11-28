@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bennett Family Budget — The 50/30/20 Rule</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="rules">
+<header class="site-header">
+  <div class="header-inner">
+    <p class="site-title">Bennett Family <span>Budget</span></p>
+    <p class="site-subtitle">A clear view of the household money — Maya &amp; Jordan Bennett, and kids Emma &amp; Liam</p>
+    <nav class="main-nav">
+      <a data-page="dashboard" href="index.html">Dashboard</a>
+      <a data-page="transactions" href="transactions.html">Transactions</a>
+      <a data-page="budgets" href="budget.html">Budgets</a>
+      <a data-page="bills" href="bills.html">Bills</a>
+      <a data-page="rules" href="rules.html">50/30/20</a>
+      <a data-page="goals" href="goals.html">Goals</a>
+      <a data-page="reports" href="reports.html">Reports</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>The 50/30/20 rule</h1>
+  <p class="page-intro">A classic yardstick: 50% of take-home pay for needs, 30% for wants, 20% for savings. Here it is measured against the Bennetts’ real November income of <strong id="rules-income">$0.00</strong>, computed live from every transaction — add an expense on the dashboard and these bars move.</p>
+
+  <div class="grid" id="rules-grid" style="grid-template-columns: repeat(3, 1fr);"></div>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="insight-list" id="rules-summary"></ul>
+    <p class="muted">Needs are the 6 must-pay categories (housing, groceries, utilities, transport, health, kids &amp; school). Wants are dining out, entertainment, shopping, subscriptions and other. Savings is the $900 that moves out on the 15th.</p>
+  </section>
+</main>
+<footer class="site-footer">Sample household data — figures are illustrative. Bennett Family Budget, November 2026.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

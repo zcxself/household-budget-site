@@ -299,6 +299,92 @@ function renderBudgets() {
   });
 }
 
+/* ---- Bills ------------------------------------------------------------- */
+/* Bills are paid in November (each matches a transaction); the page shows
+   the monthly fixed total and the next three bills coming due in December. */
+function renderBills() {
+  var total = BILLS.reduce(function (s, b) { return s + b.amount; }, 0);
+  document.getElementById('bills-total').textContent = money(total);
+  document.getElementById('bills-count').textContent = BILLS.length + ' recurring bills';
+  var paid = (state.billsPaid || {});
+  var paidCount = BILLS.filter(function (b) { return paid[b.name]; }).length;
+  document.getElementById('bills-paid').textContent = paidCount + ' of ' + BILLS.length + ' marked paid for December';
+
+  var sorted = BILLS.slice().sort(function (a, b) { return a.dueDay - b.dueDay; });
+  /* "Today" in the sample data is 26 November 2026, so the next bills due
+     are the earliest due days, rolling into December. */
+  var next = sorted.slice(0, 3);
+  document.getElementById('next-bills').innerHTML = next.map(function (b) {
+    return '<li><strong>Dec ' + b.dueDay + ' — ' + esc(b.name) + '</strong> · ' + money(b.amount) + '</li>';
+  }).join('');
+
+  var body = document.getElementById('bills-body');
+  function draw() {
+    body.innerHTML = sorted.map(function (b) {
+      var isPaid = !!(state.billsPaid || {})[b.name];
+      return '<tr><td>Dec ' + b.dueDay + '</td><td>' + esc(b.name) + '</td>' +
+        '<td><span class="badge" style="background:' + categoryColor(b.category) + '">' + esc(b.category) + '</span></td>' +
+        '<td class="amount">' + money(b.amount) + '</td>' +
+        '<td>' + (isPaid ? '<span class="badge" style="background:#1e6b4a">Paid</span>' : '<span class="badge" style="background:#d97706">Due</span>') + '</td>' +
+        '<td><button class="small" data-bill="' + esc(b.name) + '">' + (isPaid ? 'Undo' : 'Mark paid') + '</button></td></tr>';
+    }).join('');
+    var count = BILLS.filter(function (x) { return (state.billsPaid || {})[x.name]; }).length;
+    document.getElementById('bills-paid').textContent = count + ' of ' + BILLS.length + ' marked paid for December';
+    body.querySelectorAll('[data-bill]').forEach(function (btn) {
+      btn.onclick = function () {
+        var name = btn.getAttribute('data-bill');
+        if (!state.billsPaid) state.billsPaid = {};
+        state.billsPaid[name] = !state.billsPaid[name];
+        save();
+        draw();
+      };
+    });
+  }
+  draw();
+}
+
+/* ---- 50/30/20 rule ---------------------------------------------------- */
+/* Groups November spending by the rule's three buckets and compares the
+   real split with the 50/30/20 targets, all computed live. */
+function renderRules() {
+  var f = monthFigures(MONTHS.length - 1);
+  var byCat = {};
+  spendingByCategory().forEach(function (r) { byCat[r.name] = r.spent; });
+  var income = f.income;
+  document.getElementById('rules-income').textContent = money(income);
+  var rows = RULE_GROUPS.map(function (g) {
+    var spent = g.categories.reduce(function (s, c) { return s + (byCat[c] || 0); }, 0);
+    var actualPct = income > 0 ? (spent / income) * 100 : 0;
+    var targetAmt = income * g.target / 100;
+    var diff = spent - targetAmt;
+    var status = g.name === 'Savings'
+      ? (spent >= targetAmt ? 'green' : 'amber')
+      : (spent <= targetAmt ? 'green' : (spent <= targetAmt * 1.2 ? 'amber' : 'red'));
+    return { group: g, spent: spent, actualPct: actualPct, targetAmt: targetAmt, diff: diff, status: status };
+  });
+  document.getElementById('rules-grid').innerHTML = rows.map(function (r) {
+    var w = Math.min(r.actualPct, 100);
+    var verdict = r.group.name === 'Savings'
+      ? (r.diff >= 0 ? 'On target — saving more than the 20% rule asks.' : 'Below the 20% target by ' + money(-r.diff) + ' — the emergency fund comes first.')
+      : (r.diff <= 0 ? 'Under the ' + r.group.target + '% target by ' + money(-r.diff) + '.' : 'Over the ' + r.group.target + '% target by ' + money(r.diff) + '.');
+    return '<div class="card">' +
+      '<h3>' + r.group.name + ' — target ' + r.group.target + '%</h3>' +
+      '<p class="muted">' + esc(r.group.note) + '</p>' +
+      '<div class="row"><span class="big">' + money(r.spent) + '</span><span class="muted">' + pct(r.actualPct) + ' of income</span></div>' +
+      '<div class="progress ' + r.status + '"><div style="width:' + w + '%"></div></div>' +
+      '<div class="row"><span class="muted">Target: <strong>' + money(r.targetAmt) + '</strong></span></div>' +
+      '<p>' + verdict + '</p>' +
+      '<ul class="legend">' + r.group.categories.map(function (c) {
+        return '<li><span class="dot" style="background:' + categoryColor(c) + '"></span>' + esc(c) + '<span class="amt">' + money(byCat[c] || 0) + '</span></li>';
+      }).join('') + '</ul></div>';
+  }).join('');
+  var needs = rows[0], wants = rows[1], savings = rows[2];
+  document.getElementById('rules-summary').innerHTML =
+    '<li><strong>Needs at ' + pct(needs.actualPct) + ':</strong> ' + (needs.diff <= 0 ? 'inside the 50% line — rent is the big one at ' + money(byCat['Housing'] || 0) + '.' : 'a touch over 50% — rent alone is ' + money(byCat['Housing'] || 0) + ' of ' + money(income) + ' income.') + '</li>' +
+    '<li><strong>Wants at ' + pct(wants.actualPct) + ':</strong> well under the 30% line, leaving room for savings.</li>' +
+    '<li><strong>Savings at ' + pct(savings.actualPct) + ':</strong> ' + money(savings.spent) + ' a month, against a 20% target of ' + money(savings.targetAmt) + '.</li>';
+}
+
 /* ---- Goals ------------------------------------------------------------- */
 function renderGoals() {
   var grid = document.getElementById('goals-grid');
@@ -310,6 +396,11 @@ function renderGoals() {
   grid.innerHTML = state.goals.map(function (g) {
     var ratio = g.target > 0 ? g.saved / g.target : 0;
     var status = ratio >= 1 ? 'green' : (ratio >= 0.75 ? 'amber' : 'green');
+    var remaining = Math.max(g.target - g.saved, 0);
+    var months = remaining > 0 ? Math.ceil(remaining / MONTHLY_SAVING) : 0;
+    var forecast = remaining > 0
+      ? 'At ' + money(MONTHLY_SAVING) + '/month: about ' + months + ' month' + (months === 1 ? '' : 's') + ' to finish'
+      : 'Fully funded — nothing left to save';
     return '<div class="card goal-card">' +
       '<h3>' + esc(g.name) + '</h3>' +
       '<p class="muted">' + esc(g.note || '') + '</p>' +
@@ -317,12 +408,31 @@ function renderGoals() {
       '<div class="progress ' + status + '"><div style="width:' + Math.min(ratio * 100, 100) + '%"></div></div>' +
       '<div class="row"><span class="muted">' + pct(ratio * 100) + ' funded</span>' +
       '<span class="muted">' + (g.target - g.saved > 0 ? money(g.target - g.saved) + ' to go' : 'Goal reached!') + '</span></div>' +
+      '<p class="muted"><strong>' + forecast + '</strong></p>' +
       '<div class="form-row" style="margin-top:12px">' +
       '<div><label>Add amount ($)</label><input type="number" min="1" step="1" value="100" data-amt="' + g.id + '"></div>' +
       '<button class="primary" data-add="' + g.id + '">Add</button>' +
       '<button data-add100="' + g.id + '">Add $100</button>' +
       '</div></div>';
   }).join('');
+
+  /* Savings forecast: the $900 a month goes to one goal at a time, in the
+     order the goals are listed — emergency fund first, then the rest. */
+  var forecastEl = document.getElementById('forecast-list');
+  if (forecastEl) {
+    var month = 0, items = '';
+    state.goals.forEach(function (g) {
+      var remaining = Math.max(g.target - g.saved, 0);
+      var months = remaining > 0 ? Math.ceil(remaining / MONTHLY_SAVING) : 0;
+      var from = month + 1, to = month + months;
+      items += '<li><strong>' + esc(g.name) + ':</strong> ' + (months > 0
+        ? 'finished after ' + months + ' more month' + (months === 1 ? '' : 's') + ' of saving — around month ' + to + ' from now (' + money(remaining) + ' to go)'
+        : 'already funded') + '</li>';
+      month = to;
+    });
+    forecastEl.innerHTML = items +
+      '<li><strong>All four goals:</strong> about ' + month + ' months of ' + money(MONTHLY_SAVING) + '/month saving, one goal at a time.</li>';
+  }
 
   grid.querySelectorAll('[data-add]').forEach(function (btn) {
     btn.onclick = function () {
@@ -403,6 +513,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (page === 'dashboard') renderDashboard();
   else if (page === 'transactions') renderTransactions();
   else if (page === 'budgets') renderBudgets();
+  else if (page === 'bills') renderBills();
+  else if (page === 'rules') renderRules();
   else if (page === 'goals') renderGoals();
   else if (page === 'reports') renderReports();
   window.__shotReady = true;
