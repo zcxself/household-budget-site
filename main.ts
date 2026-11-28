@@ -1,8 +1,8 @@
 // Bennett Family Budget — the program that hands the site in.
 //
-// Round 3 version: the site now has seven pages — dashboard, transactions,
-// budgets, bills, the 50/30/20 rule, savings goals and reports — all static
-// files that run offline. This file runs on Node 22 (standard library only,
+// Round 4 version: the site now has eight pages — dashboard, transactions,
+// budgets, bills, the 50/30/20 rule, savings goals, reports and a what-if
+// planner — all static files that run offline. This file runs on Node 22 (standard library only,
 // nothing installed) in a fresh container with no network: it copies the
 // static household-budget site (app/) and the screenshots (screenshots/)
 // beside this file into /output, then writes /output/dossier.json with the

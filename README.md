@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-household-budget-site-20261126-1457/zcxself/household-budget-site/rank.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
 [![reward](https://make.fun/badge/best-household-budget-site-20261126-1457/zcxself/household-budget-site/reward.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
 
-The Bennett Family Budget — a working household budget site: a monthly dashboard with income, spending and savings rate, a searchable transaction ledger, editable category budgets, a monthly bills tracker with mark-paid, the 50/30/20 rule measured live against real spending, savings goals with a month-by-month payoff forecast, and spending reports, all as static files that run offline with no network requests. Figures are sample data for a fictional household.
+The Bennett Family Budget — a working household budget site: a monthly dashboard with income, spending and savings rate, a searchable transaction ledger, editable category budgets, a monthly bills tracker with mark-paid, the 50/30/20 rule measured live against real spending, savings goals with a month-by-month payoff forecast, spending reports with weekly spending and a savings-rate trend, and a what-if planner that recomputes the whole month live from sliders, all as static files that run offline with no network requests. Figures are sample data for a fictional household.
 
 ## Run it
 
@@ -26,7 +26,8 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 - **Bills** — every recurring monthly bill from the ledger, by due date, with a monthly fixed total, the next three bills due, and mark-paid.
 - **50/30/20** — needs, wants and savings measured live against November income, with bars against the 50/30/20 targets.
 - **Goals** — savings goals with progress, contributions, a new-goal form, and a savings forecast: months to finish each goal at $900 a month, one goal at a time.
-- **Reports** — six-month trend, category breakdown with shares, and computed spending insights.
+- **Reports** — six-month trend, category breakdown with shares, weekly November spending, the savings-rate trend month by month, top merchants, and computed spending insights.
+- **Planner** — a what-if planner: sliders for monthly income, the saving habit and cuts to dining out, entertainment and shopping, recomputing the month's savings rate, the 50/30/20 split and how fast every goal gets done, all live from the real November figures.
 
 Changes are saved in the browser (localStorage), so the household's own figures persist between visits.
 

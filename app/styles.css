@@ -167,3 +167,8 @@ footer.site-footer {
   .month-switcher button { padding: 8px 10px; }
   nav.main-nav a { padding: 8px 10px; font-size: 0.88rem; }
 }
+
+/* What-if planner sliders */
+.slider-row { margin: 16px 0; }
+.slider-row label { display: block; font-weight: 700; margin-bottom: 6px; }
+.slider-row input[type="range"] { width: 100%; accent-color: #1e6b4a; }

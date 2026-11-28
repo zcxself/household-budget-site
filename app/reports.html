@@ -18,6 +18,7 @@
       <a data-page="bills" href="bills.html">Bills</a>
       <a data-page="rules" href="rules.html">50/30/20</a>
       <a data-page="goals" href="goals.html">Goals</a>
+      <a data-page="planner" href="planner.html">Planner</a>
       <a data-page="reports" href="reports.html">Reports</a>
     </nav>
   </div>
@@ -41,11 +42,27 @@
     </div>
   </section>
 
+  <section class="card">
+    <h2>Spending week by week — November 2026</h2>
+    <div id="weekly-bars"></div>
+  </section>
+
+  <section class="card">
+    <h2>Savings rate — June to November 2026</h2>
+    <div id="rate-bars"></div>
+  </section>
+
   <div class="grid two-col">
+    <section class="card">
+      <h2>Top places the money went</h2>
+      <ul class="insight-list" id="top-merchants"></ul>
+    </section>
     <section class="card">
       <h2>Insights</h2>
       <ul class="insight-list" id="insights"></ul>
     </section>
+  </div>
+  <div class="grid two-col">
     <section class="card">
       <h2>June – November 2026 totals</h2>
       <div class="row" style="display:flex;justify-content:space-between;margin:8px 0"><span class="muted">Total income</span><strong id="year-income">$0.00</strong></div>

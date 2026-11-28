@@ -500,6 +500,144 @@ function renderReports() {
   document.getElementById('year-spending').textContent = money(totalSpent6);
   document.getElementById('year-net').textContent = money(totalIncome6 - totalSpent6);
   document.getElementById('year-rate').textContent = pct(totalIncome6 ? ((totalIncome6 - totalSpent6) / totalIncome6) * 100 : 0);
+
+  /* Weekly spending in November, straight from the dated transactions. */
+  var weeks = [
+    { label: 'Nov 1–7', from: 1, to: 7, total: 0 },
+    { label: 'Nov 8–14', from: 8, to: 14, total: 0 },
+    { label: 'Nov 15–21', from: 15, to: 21, total: 0 },
+    { label: 'Nov 22–26', from: 22, to: 26, total: 0 }
+  ];
+  state.transactions.forEach(function (t) {
+    if (t.type !== 'expense') return;
+    var day = Number(t.date.split('-')[2]);
+    weeks.forEach(function (w) { if (day >= w.from && day <= w.to) w.total += t.amount; });
+  });
+  var weekMax = Math.max.apply(null, weeks.map(function (w) { return w.total; })) || 1;
+  var busiest = weeks.reduce(function (a, b) { return b.total > a.total ? b : a; });
+  document.getElementById('weekly-bars').innerHTML = '<div class="bar-chart">' + weeks.map(function (w) {
+    return '<div class="bar-group"><div class="bar-pair"><div class="bar spending" style="height:' +
+      Math.round((w.total / weekMax) * 165) + 'px" title="' + w.label + ' ' + money0(w.total) + '"></div></div>' +
+      '<div class="bar-label">' + w.label + '<br>' + money0(w.total) + '</div></div>';
+  }).join('') + '</div>' +
+    '<p class="muted">Busiest week: ' + busiest.label + ' at ' + money(busiest.total) + ' — rent landed on Nov 1, which is why the first week towers over the rest.</p>';
+
+  /* Savings rate month by month, June to November. */
+  var rates = MONTHS.map(function (m, i) {
+    var mf = monthFigures(i);
+    return { label: m.label.split(' ')[0], rate: mf.income > 0 ? ((mf.income - mf.spending) / mf.income) * 100 : 0 };
+  });
+  var rateMax = Math.max.apply(null, rates.map(function (r) { return r.rate; })) || 1;
+  var bestRate = rates.reduce(function (a, b) { return b.rate > a.rate ? b : a; });
+  document.getElementById('rate-bars').innerHTML = '<div class="bar-chart">' + rates.map(function (r) {
+    return '<div class="bar-group"><div class="bar-pair"><div class="bar income" style="height:' +
+      Math.round((r.rate / rateMax) * 165) + 'px" title="' + r.label + ' ' + pct(r.rate) + '"></div></div>' +
+      '<div class="bar-label">' + r.label + '<br>' + pct(r.rate) + '</div></div>';
+  }).join('') + '</div>' +
+    '<p class="muted">Best saving month: ' + bestRate.label + ' at ' + pct(bestRate.rate) + '. November is live — add a transaction and watch it move.</p>';
+
+  /* Top merchants: November expenses grouped by the name on the receipt. */
+  var byMerchant = {};
+  state.transactions.forEach(function (t) {
+    if (t.type !== 'expense') return;
+    byMerchant[t.description] = (byMerchant[t.description] || 0) + t.amount;
+  });
+  var merchants = Object.keys(byMerchant).map(function (name) {
+    return { name: name, total: byMerchant[name] };
+  }).sort(function (a, b) { return b.total - a.total; }).slice(0, 5);
+  document.getElementById('top-merchants').innerHTML = merchants.map(function (m) {
+    return '<li><strong>' + esc(m.name) + ':</strong> ' + money(m.total) + ' (' + pct((m.total / totalSpent) * 100) + ' of November spending)</li>';
+  }).join('');
+}
+
+/* ---- What-if planner --------------------------------------------------- */
+/* Sliders against the real November figures: change the income, the saving
+   habit, or trim the fun categories, and every outcome is recomputed live. */
+function renderPlanner() {
+  var f = monthFigures(MONTHS.length - 1);
+  var byCat = {};
+  spendingByCategory().forEach(function (r) { byCat[r.name] = r.spent; });
+  var actualSpending = f.spending;
+  var cutCats = [
+    { key: 'dining', name: 'Dining Out', el: 'pl-cut-dining', val: 'pl-cut-dining-val', actualEl: 'pl-dining-actual' },
+    { key: 'fun', name: 'Entertainment', el: 'pl-cut-fun', val: 'pl-cut-fun-val', actualEl: 'pl-fun-actual' },
+    { key: 'shop', name: 'Shopping', el: 'pl-cut-shop', val: 'pl-cut-shop-val', actualEl: 'pl-shop-actual' }
+  ];
+  cutCats.forEach(function (c) {
+    document.getElementById(c.actualEl).textContent = money(byCat[c.name] || 0);
+  });
+
+  function draw() {
+    var income = parseFloat(document.getElementById('pl-income').value);
+    var saveTarget = parseFloat(document.getElementById('pl-save').value);
+    document.getElementById('pl-income-val').textContent = money0(income);
+    document.getElementById('pl-save-val').textContent = money0(saveTarget);
+    var cuts = 0;
+    cutCats.forEach(function (c) {
+      var cutPct = parseFloat(document.getElementById(c.el).value);
+      document.getElementById(c.val).textContent = cutPct + '%';
+      cuts += (byCat[c.name] || 0) * cutPct / 100;
+    });
+    var spending = actualSpending - cuts;
+    var left = income - spending;
+    var rate = income > 0 ? (left / income) * 100 : 0;
+    document.getElementById('pl-spending').textContent = money(spending);
+    document.getElementById('pl-left').textContent = money(left);
+    document.getElementById('pl-rate').textContent = pct(rate);
+    document.getElementById('pl-saved').textContent = money(cuts) + ' / month';
+    var verdict;
+    if (left < saveTarget) {
+      verdict = 'That does not add up: the month leaves ' + money(left) + ', short of the ' + money(saveTarget) +
+        ' saving target by ' + money(saveTarget - left) + '. Raise the income, or trim a little more.';
+    } else if (rate >= 20) {
+      verdict = 'That works — a ' + pct(rate) + ' savings rate beats the 20% rule, with ' + money(left - saveTarget) + ' to spare after the saving target.';
+    } else {
+      verdict = 'That works, but the ' + pct(rate) + ' savings rate is under the 20% rule. The cuts help — try a bigger trim or a higher income.';
+    }
+    document.getElementById('pl-verdict').textContent = verdict;
+
+    /* 50/30/20 under this scenario: needs and wants from real November
+       spending (wants trimmed by the cuts), savings is what is left over. */
+    var needs = RULE_GROUPS[0].categories.reduce(function (s, c) { return s + (byCat[c] || 0); }, 0);
+    var wants = RULE_GROUPS[1].categories.reduce(function (s, c) { return s + (byCat[c] || 0); }, 0) - cuts;
+    var savings = Math.max(left, 0);
+    var parts = [
+      { name: 'Needs', target: 50, amt: needs },
+      { name: 'Wants', target: 30, amt: wants },
+      { name: 'Savings', target: 20, amt: savings }
+    ];
+    document.getElementById('pl-rule').innerHTML = parts.map(function (p) {
+      var actual = income > 0 ? (p.amt / income) * 100 : 0;
+      var status = p.name === 'Savings' ? (actual >= p.target ? 'green' : 'amber') : (actual <= p.target ? 'green' : 'amber');
+      return '<div class="row" style="display:flex;justify-content:space-between;margin:8px 0"><span>' + p.name +
+        ' — target ' + p.target + '%</span><strong>' + money(p.amt) + ' · ' + pct(actual) + '</strong></div>' +
+        '<div class="progress ' + status + '"><div style="width:' + Math.min(actual, 100) + '%"></div></div>';
+    }).join('');
+
+    /* Goals at this scenario's saving pace, one at a time, in listed order. */
+    var pace = Math.max(left, 0);
+    var month = 0, items = '';
+    state.goals.forEach(function (g) {
+      var remaining = Math.max(g.target - g.saved, 0);
+      var months = pace > 0 ? Math.ceil(remaining / pace) : (remaining > 0 ? Infinity : 0);
+      items += '<li><strong>' + esc(g.name) + ':</strong> ' + (months === 0 ? 'already funded' :
+        (months === Infinity ? 'never finishes at this pace — the month leaves nothing to save' :
+        'finished after ' + months + ' more month' + (months === 1 ? '' : 's') + ' of saving (' + money(remaining) + ' to go)')) + '</li>';
+      if (months !== Infinity) month += months;
+    });
+    items += '<li><strong>All four goals:</strong> ' + (pace > 0 ? 'about ' + month + ' months at ' + money(pace) + '/month, one goal at a time.' : 'no saving pace — nothing gets done.') + '</li>';
+    document.getElementById('pl-goals').innerHTML = items;
+  }
+  ['pl-income', 'pl-save', 'pl-cut-dining', 'pl-cut-fun', 'pl-cut-shop'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', draw);
+  });
+  document.getElementById('pl-reset').onclick = function () {
+    document.getElementById('pl-income').value = f.income;
+    document.getElementById('pl-save').value = MONTHLY_SAVING;
+    ['pl-cut-dining', 'pl-cut-fun', 'pl-cut-shop'].forEach(function (id) { document.getElementById(id).value = 0; });
+    draw();
+  };
+  draw();
 }
 
 /* ---- Boot ---------------------------------------------------------------- */
@@ -517,5 +655,6 @@ document.addEventListener('DOMContentLoaded', function () {
   else if (page === 'rules') renderRules();
   else if (page === 'goals') renderGoals();
   else if (page === 'reports') renderReports();
+  else if (page === 'planner') renderPlanner();
   window.__shotReady = true;
 });

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bennett Family Budget — What-if Planner</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="planner">
+<header class="site-header">
+  <div class="header-inner">
+    <p class="site-title">Bennett Family <span>Budget</span></p>
+    <p class="site-subtitle">A clear view of the household money — Maya &amp; Jordan Bennett, and kids Emma &amp; Liam</p>
+    <nav class="main-nav">
+      <a data-page="dashboard" href="index.html">Dashboard</a>
+      <a data-page="transactions" href="transactions.html">Transactions</a>
+      <a data-page="budgets" href="budget.html">Budgets</a>
+      <a data-page="bills" href="bills.html">Bills</a>
+      <a data-page="rules" href="rules.html">50/30/20</a>
+      <a data-page="goals" href="goals.html">Goals</a>
+      <a data-page="reports" href="reports.html">Reports</a>
+      <a data-page="planner" href="planner.html">Planner</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>What-if planner</h1>
+  <p class="page-intro">Try a different month before living it. Move the sliders — every number below is recomputed live from the Bennett family's real November 2026 figures, so nothing here is made up.</p>
+
+  <div class="grid two-col">
+    <section class="card">
+      <h2>Your scenario</h2>
+      <div class="slider-row">
+        <label for="pl-income">Monthly income <strong id="pl-income-val">$6,850</strong></label>
+        <input type="range" id="pl-income" min="4000" max="9000" step="50" value="6850">
+        <p class="muted">November's real income is $6,850 — Maya's and Jordan's paychecks plus $650 of freelance work.</p>
+      </div>
+      <div class="slider-row">
+        <label for="pl-save">Save each month <strong id="pl-save-val">$900</strong></label>
+        <input type="range" id="pl-save" min="0" max="2000" step="25" value="900">
+        <p class="muted">The Bennetts move $900 to savings on the 15th of every month. Slide it to see what a bigger — or smaller — habit does.</p>
+      </div>
+      <h3 style="margin-top:20px">Cut back on the fun stuff</h3>
+      <div class="slider-row">
+        <label for="pl-cut-dining">Dining Out — cut <strong id="pl-cut-dining-val">0%</strong></label>
+        <input type="range" id="pl-cut-dining" min="0" max="50" step="5" value="0">
+        <p class="muted">November actual: <span id="pl-dining-actual">$0.00</span></p>
+      </div>
+      <div class="slider-row">
+        <label for="pl-cut-fun">Entertainment — cut <strong id="pl-cut-fun-val">0%</strong></label>
+        <input type="range" id="pl-cut-fun" min="0" max="50" step="5" value="0">
+        <p class="muted">November actual: <span id="pl-fun-actual">$0.00</span></p>
+      </div>
+      <div class="slider-row">
+        <label for="pl-cut-shop">Shopping — cut <strong id="pl-cut-shop-val">0%</strong></label>
+        <input type="range" id="pl-cut-shop" min="0" max="50" step="5" value="0">
+        <p class="muted">November actual: <span id="pl-shop-actual">$0.00</span></p>
+      </div>
+      <p><button id="pl-reset">Reset to November actuals</button></p>
+    </section>
+
+    <section class="card">
+      <h2>What the month looks like</h2>
+      <div class="row" style="display:flex;justify-content:space-between;margin:8px 0"><span class="muted">Spending after the cuts</span><strong id="pl-spending">$0.00</strong></div>
+      <div class="row" style="display:flex;justify-content:space-between;margin:8px 0"><span class="muted">Money left over</span><strong id="pl-left">$0.00</strong></div>
+      <div class="row" style="display:flex;justify-content:space-between;margin:8px 0"><span class="muted">Savings rate</span><strong id="pl-rate">0%</strong></div>
+      <div class="row" style="display:flex;justify-content:space-between;margin:8px 0"><span class="muted">Cuts save you</span><strong id="pl-saved">$0.00 / month</strong></div>
+      <p id="pl-verdict"></p>
+      <h3 style="margin-top:20px">50/30/20 under this scenario</h3>
+      <div id="pl-rule"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>How fast the goals get done</h2>
+    <p class="muted">Saving at this scenario's monthly amount, one goal at a time — emergency fund first, then the rest, in the order the family listed them.</p>
+    <ul class="insight-list" id="pl-goals"></ul>
+  </section>
+</main>
+<footer class="site-footer">Sample household data — figures are illustrative. Bennett Family Budget, November 2026.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
